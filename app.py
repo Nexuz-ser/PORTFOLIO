@@ -1,5 +1,7 @@
 from flask import Flask, render_template, request
 import link_list
+import stacks
+import infix_postfix
 app = Flask(__name__)
 
 @app.route('/')
@@ -53,6 +55,7 @@ def atriangle():
         result = (int(base)*int(height))/2
     return render_template('triangle.html', result=result)
 
+#Link List
 Link_list = link_list.LinkedList()
 
 @app.route('/works/Link-List', methods = ['GET', 'POST'])
@@ -90,6 +93,31 @@ def linkList():
             Link_list.clear_all()
     
     return render_template('link_list.html',node = Link_list.printLinkedList(), result=result, status=status)
+
+
+@app.route('/works/infix_postfix', methods = ['GET', 'POST'])
+def infix_postfix_con():
+    result = None
+    if request.method == 'POST':
+        infix_expr = request.form.get('infix', '')
+        result = infix_postfix.infix_to_postfix(infix_expr)
+    return render_template('stacks_app.html', result=result)
+
+
+Mystacks = stacks.Stacks()
+@app.route('/works/stacks', methods = ['GET', 'POST'])
+def stack():
+    result = None
+    action = request.form.get('action')
+    if request.method == 'POST':
+        if action == 'push':
+            data = request.form.get('data', '')
+            Mystacks.push(data)
+
+        elif action == 'pop':
+            Mystacks.pop()
+    return render_template('stacks.html', result=result, node = Mystacks.print())
+
 
 
 if __name__ == "__main__":

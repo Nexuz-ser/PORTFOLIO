@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stacks_app</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <ul class="nav-left">
+            <li><a href="/profile">Profile</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="/works">Works</a></li>
+        </ul>
+        <div class="logo"><a href="/">PULSAR</a></div>
+        <ul class="nav-right">
+            <li class="nav-item">"Have A Pleasent Day"</li>
+        </ul>
+    </nav>
+
+    <section class="stacks">
+        <div>
+            <form action="/works/infix_postfix" method="post">
+                <label for="infix">Enter an Infix:</label>
+                <input type="text" id="infix" name="infix">
+                <input type="submit" value="Convert">
+            </form>
+
+            {% if result %}
+            <p>Postfix: {{ result }}</p>
+            {% endif %}
+        </div>
+    </section>
+</body>
+</html>
+
+

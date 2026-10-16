@@ -1,0 +1,138 @@
+body {
+    margin: 0;
+    font-family: 'Times New Roman', serif;
+    background-color: #f6ebda; /* beige tone */
+    color: #000;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #000;
+    padding: 15px 40px;
+}
+
+.navbar ul {
+    list-style: none;
+    display: flex;
+    gap: 25px;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar a {
+    text-decoration: none;
+    color: #000;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 5px;
+}
+
+.navbar .nav-right .nav-item{
+    color: #000;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 5px 35px;
+}
+
+.logo a{
+    font-weight: bold;
+    font-size: 20px;
+    letter-spacing: 2px;
+}
+
+.hero {
+    text-align: center;
+    margin-top: 100px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.hero p {
+    font-size: 14px;
+    color: #444;
+    margin-top: 10px;
+}
+
+.navbar .nav-left a:hover{
+    background-color: #4444449b;
+    border-radius: 20px;
+}
+
+.profile{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.div-profile{
+    background-color: #f6ebda;
+    border: 2px solid #00000098;
+    width: 300px;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: left;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.div-motto{
+    text-align: center;
+    background-color: #f6ebda;
+    border-top: 2px solid #000;
+}
+
+.profile img{
+    padding-bottom: 5px;
+}
+
+.stacks{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-top: 10px;
+}
+
+
+
+
+
+
+/* not sure in here*/
+.works{
+    justify-self: center;
+}
+
+.P_Works{ 
+    list-style-type: None;
+}
+
+.result{
+    width: 50px;
+    justify-self: center;
+}
+
+.result .node{
+    background-color: black; 
+    color: aliceblue; 
+    border-radius: 5px; 
+    padding: 10px;
+}
+
+
+
+
+
+
+
+
+
+

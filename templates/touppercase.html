@@ -24,6 +24,16 @@
             li a{
                 color: gray; font-size: 18px; font-weight: bold; margin-right: 25px;
             }
+            .border_ui{
+                width: 400px;
+                height: 150px;
+                background-color: #8f8d8d;
+                border-radius: 15px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 2);
+                justify-items: center;
+                padding-top: 20px;
+                justify-self: center
+            }
         </style>
     </head>
     <body>
@@ -39,16 +49,25 @@
             </div>
         </nav>
 
-        <div style="padding-top: 20px;">
-            <form action="/works/ToUpperCase" method="post">
-                <label for="inputString">Enter a string:</label>
-                <input type="text" id="inputString" name="inputString">
-                <input type="submit" value="Convert">
-            </form>
+        <div style="justify-self: center;">
+            <img src="{{url_for('static', filename='images/letter.png')}}" alt="Circle Icon" width="110">
+        </div>
 
-            {% if result %}
-            <p>Converted string: {{ result }}</p>
-            {% endif %}
+        <div class="border_ui">
+            <form action="/works/ToUpperCase" method="post">
+                <div>
+                    <label for="inputString"><b>Enter a string:</b></label>
+                    <input type="text" id="inputString" name="inputString" style="border-radius: 20px;">
+                </div>
+                <br>
+                <input type="submit" value="Convert" style="border-radius: 20px; font-weight: bold;">
+            </form>
+            <div>
+                <p><b>Converted string:</b></p>
+                {% if result %}
+                <p style="justify-self: center;">{{ result }}</p>
+                {% endif %}
+            </div>
         </div>
     </body>
 </html>
