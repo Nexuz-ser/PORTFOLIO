@@ -107,12 +107,27 @@ body {
 
 
 /* not sure in here*/
-.works{
+.works ul{
     justify-self: center;
+    list-style-type: None;
+    background-color: black;
+    border-radius: 10px;
+    padding: 0px;
+    margin: 0px;
+    width: 250px;
 }
 
-.P_Works{ 
-    list-style-type: None;
+.P_Works a{
+    color: white;
+    text-decoration: None;
+    padding: 15px;
+    display: block;
+    text-align: center;
+}
+
+.P_Works a:hover{
+    background-color: #444;
+    border-radius: 10px;
 }
 
 .result{
@@ -129,6 +144,17 @@ body {
 
 
 
+
+.border_ui{
+    width: 400px;
+    height: 150px;
+    background-color: #8f8d8d;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 2);
+    justify-items: center;
+    padding-top: 20px;
+    justify-self: center
+}
 
 
 

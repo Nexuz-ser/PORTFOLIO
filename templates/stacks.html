@@ -34,10 +34,12 @@
             </form>
 
             <div class="result">
-                <p class="Head">HEAD</p>
-                {% for node in node%}
-                <p class="node">{{ node }}</p>
-                {% endfor %}
+                <p class="Head">HEAD <br> ⬇ </p>
+                <div style="border-left: 2px solid #fcfbfb; border-right: 2px solid #fcfbfb; border-bottom: 2px solid #fcfbfb;">
+                    {% for node in node%}
+                    <p class="node">{{ node }}</p>
+                    {% endfor %}
+                </div>
             </div>
         </div>
     </section>

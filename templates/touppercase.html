@@ -1,52 +1,23 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
+        <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Convert to Uppercase</title>
-        <style type="text/css">
-            *{
-                text-decoration: None;
-            }
-            body{
-                background-color: #BDBDBD;
-            }
-            .navbar{
-                background: black; font-family: 'Times New Roman'; padding-right: 15px; padding-left: 15px; padding-block: 15px; border-radius: 5px;
-            }
-            .navdiv{
-                display: flex; align-items: center; justify-content: space-between;
-            }
-            .logo{
-                font-size: 35px; font-weight: 600; color: white;
-            }
-            li{
-                list-style: None; display: inline-block;
-            }
-            li a{
-                color: gray; font-size: 18px; font-weight: bold; margin-right: 25px;
-            }
-            .border_ui{
-                width: 400px;
-                height: 150px;
-                background-color: #8f8d8d;
-                border-radius: 15px;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 2);
-                justify-items: center;
-                padding-top: 20px;
-                justify-self: center
-            }
-        </style>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     </head>
     <body>
         <nav class="navbar">
-            <div class="navdiv">
-                <div class="logo">Convert String to Uppercase</div>
-                <ul>
-                    <li><a href="/profile">Profile</a></li>
-                    <li><a href="/contact">Contact</a></li>
-                    <li><a href="/">Home</a></li>
-                    <li><a href="/works">Works</a></li>
-                </ul>
-            </div>
+            <ul class="nav-left">
+                <li><a href="/profile">Profile</a></li>
+                <li><a href="/contact">Contact</a></li>
+                <li><a href="/works">Works</a></li>
+            </ul>
+            <div class="logo"><a href="/">PULSAR</a></div>
+            <ul class="nav-right">
+                <li class="nav-item">"Have A Pleasent Day"</li>
+            </ul>
         </nav>
 
         <div style="justify-self: center;">

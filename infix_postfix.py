@@ -5,6 +5,8 @@ def precedence(op):
         return 1
     if op in ('*', '/'):
         return 2
+    if op in ('^'):
+        return 3
     return 0
 
 def infix_to_postfix(expression):

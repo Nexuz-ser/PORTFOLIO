@@ -95,11 +95,14 @@ def linkList():
     return render_template('link_list.html',node = Link_list.printLinkedList(), result=result, status=status)
 
 
+
+
+
 @app.route('/works/infix_postfix', methods = ['GET', 'POST'])
 def infix_postfix_con():
     result = None
     if request.method == 'POST':
-        infix_expr = request.form.get('infix', '')
+        infix_expr = request.form.get('infix', '').replace(" ", "")
         result = infix_postfix.infix_to_postfix(infix_expr)
     return render_template('stacks_app.html', result=result)
 
