@@ -42,9 +42,9 @@ def acircle():
 #         result = int(input_string) * int(input_string) * 3.14
 #     return render_template('areaCircle.html', result=result)
 
-@app.route('/contact')
-def contact():
-    return render_template('contact.html')
+@app.route('/about')
+def about():
+    return render_template('about.html')
 
 @app.route('/works/area/triangle', methods=['GET', 'POST'])
 def atriangle():

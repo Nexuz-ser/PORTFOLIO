@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Engineering Portfolio</title>
+
+  <!-- Google Fonts: Syne (Display), Space Grotesk (Subheadings), Inter (Body), JetBrains Mono (Labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#030407',
+            abyss: '#080b12',
+            amberGlow: '#ff7b29',
+            crimsonCore: '#b81d24',
+            crimsonDeep: '#7a0f16',
+          },
+          fontFamily: {
+            display: ['Syne', 'Space Grotesk', 'sans-serif'],
+            heading: ['Space Grotesk', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body class="antialiased selection:bg-amberGlow/30 selection:text-white">
+
+  <!-- Animated HTML5 Canvas Starfield & Cosmic Dust -->
+  <canvas id="cosmos-canvas"></canvas>
+  <div class="grain-overlay"></div>
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="glass-card px-4 py-3 rounded-xl flex items-center gap-2.5 border-amberGlow/40 shadow-2xl">
+      <span class="w-2 h-2 rounded-full bg-amberGlow shadow-[0_0_10px_#ff7b29]"></span>
+      <span id="toast-msg" class="text-sm font-mono text-gray-100">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       1. MINIMAL STICKY NAVBAR
+       ====================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-40 nav-glass">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <!-- Left: Minimal Monogram EA. with Orbit Dot -->
+      <a href="index.html" class="relative flex items-center gap-2 group">
+        <div class="relative w-9 h-9 rounded-full bg-void border border-white/15 flex items-center justify-center">
+          <span class="font-display font-extrabold text-sm tracking-tight text-white">EA<span class="text-amberGlow">.</span></span>
+          <span class="orbit-dot absolute w-1.5 h-1.5 rounded-full bg-amberGlow shadow-[0_0_8px_#ff7b29]"></span>
+        </div>
+        <span class="hidden sm:inline font-mono text-xs uppercase tracking-[0.22em] text-gray-400 group-hover:text-gray-200 transition-colors">
+          Event Horizon
+        </span>
+      </a>
+
+      <!-- Right: 4 Clean Links + Resume Pill -->
+      <nav class="hidden md:flex items-center gap-7 text-sm text-gray-300">
+        <a href="work.html#projects" class="hover:text-amberGlow transition-colors">Projects</a>
+        <a href="work.html#skills" class="hover:text-amberGlow transition-colors">Skills</a>
+        <a href="#about" class="hover:text-amberGlow transition-colors">About</a>
+        <a href="#contact" class="hover:text-amberGlow transition-colors">Contact</a>
+        <button onclick="openResumeModal()" class="px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider border border-amberGlow/45 bg-amberGlow/10 text-amberGlow hover:bg-amberGlow hover:text-void transition-all">
+          Resume
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobile-menu-btn" aria-label="Toggle navigation" class="md:hidden p-2 rounded-lg border border-white/10 text-gray-200 hover:border-amberGlow/40">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-void/95 backdrop-blur-xl px-5 py-4 space-y-3">
+      <a href="work.html#projects" class="block text-sm text-gray-200 hover:text-amberGlow py-1">Projects</a>
+      <a href="work.html#skills" class="block text-sm text-gray-200 hover:text-amberGlow py-1">Skills</a>
+      <a href="#about" class="block text-sm text-gray-200 hover:text-amberGlow py-1">About</a>
+      <a href="#contact" class="block text-sm text-gray-200 hover:text-amberGlow py-1">Contact</a>
+      <button onclick="openResumeModal()" class="w-full mt-2 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider border border-amberGlow/50 bg-amberGlow/15 text-amberGlow">
+        Open Resume
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+
+    <!-- ====================================================================
+         5. ABOUT & CONTACT FOOTER (#about, #contact)
+         ==================================================================== -->
+    <section id="about" class="py-24 px-5 sm:px-8 border-t border-white/5">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-7">
+          <p class="font-mono text-xs uppercase tracking-[0.25em] text-amberGlow mb-2">03 · About</p>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-6">
+            First-principles engineering meets creative craft.
+          </h2>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            I'm <strong class="text-white">Edrian B. Aloro</strong>, a Computer Engineering student (BSCPE 2-1) at the
+            <strong class="text-white">Polytechnic University of the Philippines – College of Engineering and Architecture (PUP CEA)</strong>.
+            I enjoy understanding how systems work beneath the abstraction layer—whether that means implementing a Linked List from scratch for a facial-recognition attendance tracker or writing 3D rotation math for a Python visualizer.
+          </p>
+          <p class="text-gray-400 leading-relaxed">
+            Beyond code and circuits, I actively collaborate in creative writing and theater productions—bringing storytelling, pacing, and clear human communication into the software interfaces I build.
+          </p>
+        </div>
+
+        <div id="contact" class="lg:col-span-5 glass-card rounded-2xl p-6 sm:p-8">
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-amberGlow mb-2">04 · Contact</p>
+          <h3 class="font-heading font-bold text-2xl text-white mb-3">Let's build something bold.</h3>
+          <p class="text-sm text-gray-400 mb-6">
+            Open to software engineering internships, collaborative student builds, and creative web experiments.
+          </p>
+
+          <div class="space-y-3">
+            <!-- Email Copy Button -->
+            <button onclick="copyEmail()" class="w-full btn-glass px-4 py-3 rounded-xl flex items-center justify-between text-sm group">
+              <span class="flex items-center gap-3">
+                <svg class="w-4 h-4 text-amberGlow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <span class="font-mono text-xs sm:text-sm text-gray-200">edrian.aloro@pup.edu.ph</span>
+              </span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-gray-400 group-hover:text-amberGlow">Copy</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-3">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn-glass px-4 py-3 rounded-xl flex items-center justify-center gap-2 text-sm font-medium">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 007.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.68 1.25 3.33.96.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 015.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                GitHub
+              </a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="btn-glass px-4 py-3 rounded-xl flex items-center justify-center gap-2 text-sm font-medium">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                LinkedIn
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-8 px-5 sm:px-8 border-t border-white/5 text-center">
+      <p class="font-mono text-xs text-gray-500">
+        © 2026 Edrian B. Aloro · Engineered in Manila · Event Horizon Edition
+      </p>
+    </footer>
+  </main>
+
+  <!-- ======================================================================
+       7. INTERACTIVE RESUME MODAL
+       ====================================================================== -->
+  <div id="resume-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target === this) closeResumeModal()">
+    <div id="resume-print-area" class="glass-card no-scrollbar max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:p-10 border-amberGlow/30 relative bg-[#07090f]/95">
+      <div class="flex items-start justify-between gap-4 pb-6 border-b border-white/10">
+        <div>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white print-dark-text">ALORO, EDRIAN B.</h2>
+          <p class="font-mono text-xs text-amberGlow mt-1 print-muted-text">BSCPE 2-1 · Polytechnic University of the Philippines – CEA · Manila</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button onclick="window.print()" class="btn-accretion px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print / PDF
+          </button>
+          <button onclick="closeResumeModal()" aria-label="Close resume" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-6 mt-6 text-sm">
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-widest text-amberGlow mb-2">Education</h3>
+          <div class="flex flex-col sm:flex-row sm:justify-between">
+            <p class="font-semibold text-white print-dark-text">B.S. in Computer Engineering (BSCPE 2-1)</p>
+            <p class="font-mono text-xs text-gray-400 print-muted-text">2025 – Present</p>
+          </div>
+          <p class="text-gray-400 print-muted-text">Polytechnic University of the Philippines – College of Engineering and Architecture (PUP CEA)</p>
+        </div>
+
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-widest text-amberGlow mb-2">Selected Technical Projects</h3>
+          <ul class="space-y-3 text-gray-300 print-dark-text">
+            <li>
+              <strong class="text-white print-dark-text">Automated Student Attendance System</strong> — Built with Python, Flask, OpenCV facial recognition, and a custom Linked List data structure for real-time logging.
+            </li>
+            <li>
+              <strong class="text-white print-dark-text">Generative ASCII &amp; 3D Graphics Suite</strong> — Developed true-color Matrix-style ASCII art conversion and a rotating 3D cube using Tkinter, Pillow, and Turtle.
+            </li>
+            <li>
+              <strong class="text-white print-dark-text">Interactive Web UI &amp; Games</strong> — Created responsive memory games and rotating wheel menus using HTML/CSS/JS, deployed on Vercel.
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-widest text-amberGlow mb-2">Technical Stack</h3>
+          <p class="text-gray-300 print-dark-text leading-relaxed">
+            <strong>Languages:</strong> Python, JavaScript, HTML5, CSS3, C/C++ basics<br />
+            <strong>Frameworks &amp; Libraries:</strong> Flask, OpenCV, Tailwind CSS, Pillow, Tkinter, Turtle<br />
+            <strong>Tools &amp; Hardware:</strong> VS Code, Git &amp; GitHub, VirtualBox, Vercel, Arduino / ESP32 basics
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
+</body>
+</html>

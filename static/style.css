@@ -1,164 +1,389 @@
+:root {
+  --bg-void: #030407;
+  --bg-abyss: #080b12;
+  --amber: #ff7b29;
+  --crimson: #b81d24;
+  --white-hot: #fff5e6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-    margin: 0;
-    font-family: 'Times New Roman', serif;
-    background-color: #f6ebda; /* beige tone */
-    color: #000;
+  background:
+    radial-gradient(
+      circle at 22% 38%,
+      rgba(184, 29, 36, 0.14) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 80% 15%,
+      rgba(255, 123, 41, 0.06) 0%,
+      transparent 40%
+    ),
+    linear-gradient(180deg, #030407 0%, #05070d 45%, #080b12 100%);
+  color: #f3f4f6;
+  font-family: "Inter", sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
 }
 
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px solid #000;
-    padding: 15px 40px;
+/* Fullscreen Starfield Canvas */
+#cosmos-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
 
-.navbar ul {
-    list-style: none;
-    display: flex;
-    gap: 25px;
-    margin: 0;
-    padding: 0;
+/* Subtle noise / grain overlay for cinematic texture */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.8) 1px,
+    transparent 0
+  );
+  background-size: 3px 3px;
 }
 
-.navbar a {
-    text-decoration: none;
-    color: #000;
-    font-weight: 600;
-    font-size: 13px;
-    padding: 5px;
+/* ==========================================================================
+       2. GLASSMORPHISM & ACCRETION HOVER GLOWS
+       ========================================================================== */
+.glass-card {
+  background: rgba(10, 12, 18, 0.62);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
-.navbar .nav-right .nav-item{
-    color: #000;
-    font-weight: 600;
-    font-size: 13px;
-    padding: 5px 35px;
+.glass-card:hover {
+  border-color: rgba(255, 123, 41, 0.42);
+  box-shadow:
+    0 18px 45px -18px rgba(184, 29, 36, 0.35),
+    0 0 28px -12px rgba(255, 123, 41, 0.32);
+  transform: translateY(-4px);
 }
 
-.logo a{
-    font-weight: bold;
-    font-size: 20px;
-    letter-spacing: 2px;
+.nav-glass {
+  background: rgba(5, 7, 13, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.hero {
-    text-align: center;
-    margin-top: 100px;
+/* Orbit dot in navbar logo */
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg) translateX(18px) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(18px) rotate(-360deg);
+  }
+}
+.orbit-dot {
+  animation: orbit-spin 5.5s linear infinite;
 }
 
-.hero h1 {
-    font-size: 48px;
-    font-weight: 900;
-    line-height: 1.2;
+/* ==========================================================================
+       3. BLACK HOLE / EVENT HORIZON AVATAR ENGINE
+       ========================================================================== */
+.bh-stage {
+  position: relative;
+  width: min(82vw, 410px);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.hero p {
-    font-size: 14px;
-    color: #444;
-    margin-top: 10px;
+/* Outer gravitational lensing halo */
+.bh-halo {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 123, 41, 0.28) 0%,
+    rgba(184, 29, 36, 0.32) 32%,
+    rgba(122, 15, 22, 0.14) 55%,
+    transparent 74%
+  );
+  filter: blur(26px);
+  animation: pulse-halo 6s ease-in-out infinite alternate;
+  pointer-events: none;
 }
 
-.navbar .nav-left a:hover{
-    background-color: #4444449b;
-    border-radius: 20px;
+@keyframes pulse-halo {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
 }
 
-.profile{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+/* Primary rotating accretion disk ring */
+.bh-disk-outer {
+  position: absolute;
+  inset: -2%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 15deg,
+    #b81d24 0deg,
+    #ff7b29 65deg,
+    #fff4e0 105deg,
+    #ff7b29 145deg,
+    #7a0f16 210deg,
+    #1a0305 260deg,
+    #b81d24 315deg,
+    #ff7b29 360deg
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 26px),
+    #000 calc(100% - 24px)
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 26px),
+    #000 calc(100% - 24px)
+  );
+  animation: disk-rotate 14s linear infinite;
+  filter: blur(1.2px) drop-shadow(0 0 18px rgba(255, 123, 41, 0.55));
+  opacity: 0.95;
 }
 
-.div-profile{
-    background-color: #f6ebda;
-    border: 2px solid #00000098;
-    width: 300px;
-    padding: 20px;
-    border-radius: 10px;
-    text-align: left;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+/* Secondary slanted orbital band (tilted like Gargantua) */
+.bh-disk-tilt {
+  position: absolute;
+  width: 122%;
+  height: 36%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 224, 184, 0.55);
+  box-shadow:
+    0 0 22px rgba(255, 123, 41, 0.75),
+    0 0 48px rgba(184, 29, 36, 0.55),
+    inset 0 0 16px rgba(255, 123, 41, 0.45);
+  transform: rotate(-16deg);
+  pointer-events: none;
+  opacity: 0.78;
+  animation: tilt-breathe 7s ease-in-out infinite alternate;
 }
 
-.div-motto{
-    text-align: center;
-    background-color: #f6ebda;
-    border-top: 2px solid #000;
+@keyframes tilt-breathe {
+  0% {
+    transform: rotate(-16deg) scaleX(0.98);
+    opacity: 0.65;
+  }
+  100% {
+    transform: rotate(-14deg) scaleX(1.02);
+    opacity: 0.88;
+  }
 }
 
-.profile img{
-    padding-bottom: 5px;
+/* White-hot inner photon ring */
+.bh-photon-ring {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 245, 230, 0.95),
+    rgba(255, 123, 41, 0.9),
+    rgba(184, 29, 36, 0.6),
+    rgba(255, 245, 230, 0.98),
+    rgba(255, 123, 41, 0.85),
+    rgba(255, 245, 230, 0.95)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 4px),
+    #000 calc(100% - 3px)
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 4px),
+    #000 calc(100% - 3px)
+  );
+  animation: disk-rotate-rev 9s linear infinite;
+  box-shadow: 0 0 30px rgba(255, 196, 130, 0.7);
 }
 
-.stacks{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding-top: 10px;
+/* Core Event Horizon Sphere (holds avatar / upload preview) */
+.bh-core {
+  position: relative;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 42%,
+    #0c0d14 0%,
+    #020305 68%,
+    #000000 100%
+  );
+  border: 1.5px solid rgba(255, 245, 230, 0.75);
+  box-shadow:
+    inset 0 0 42px rgba(0, 0, 0, 0.98),
+    0 0 28px rgba(255, 123, 41, 0.45),
+    0 0 65px rgba(184, 29, 36, 0.42);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
-
-
-
-
-
-/* not sure in here*/
-.works ul{
-    justify-self: center;
-    list-style-type: None;
-    background-color: black;
-    border-radius: 10px;
-    padding: 0px;
-    margin: 0px;
-    width: 250px;
+.bh-stage:hover .bh-core {
+  transform: scale(1.025);
+  box-shadow:
+    inset 0 0 42px rgba(0, 0, 0, 0.98),
+    0 0 36px rgba(255, 160, 80, 0.7),
+    0 0 85px rgba(184, 29, 36, 0.65);
 }
 
-.P_Works a{
-    color: white;
-    text-decoration: None;
-    padding: 15px;
-    display: block;
-    text-align: center;
+/* Pulse shockwave when clicked */
+.bh-pulse {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 224, 184, 0.9);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 6;
 }
 
-.P_Works a:hover{
-    background-color: #444;
-    border-radius: 10px;
+.bh-pulse.active {
+  animation: shockwave 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.result{
-    width: 50px;
-    justify-self: center;
+@keyframes shockwave {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+    border-color: #fff4e0;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+    border-color: #b81d24;
+  }
 }
 
-.result .node{
-    background-color: black; 
-    color: aliceblue; 
-    border-radius: 5px; 
-    padding: 10px;
+@keyframes disk-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes disk-rotate-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
 }
 
-
-
-
-.border_ui{
-    width: 400px;
-    height: 150px;
-    background-color: #8f8d8d;
-    border-radius: 15px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 2);
-    justify-items: center;
-    padding-top: 20px;
-    justify-self: center
+/* ==========================================================================
+       4. BUTTONS, MODALS & UTILITIES
+       ========================================================================== */
+.btn-accretion {
+  background: linear-gradient(135deg, #fff4e0 0%, #ff7b29 48%, #b81d24 100%);
+  color: #050609;
+  font-weight: 700;
+  box-shadow:
+    0 0 24px rgba(255, 123, 41, 0.38),
+    0 8px 24px -10px rgba(184, 29, 36, 0.65);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
 }
 
+.btn-accretion:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    0 0 34px rgba(255, 123, 41, 0.62),
+    0 12px 30px -8px rgba(184, 29, 36, 0.85);
+}
 
+.btn-glass {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f3f4f6;
+  backdrop-filter: blur(10px);
+  transition: all 0.25s ease;
+}
 
+.btn-glass:hover {
+  background: rgba(255, 123, 41, 0.12);
+  border-color: rgba(255, 123, 41, 0.55);
+  transform: translateY(-2px);
+}
 
+.modal-backdrop {
+  background: rgba(2, 3, 6, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 
+/* Hide scrollbar nicely in modals */
+.no-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.no-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+.no-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 123, 41, 0.35);
+  border-radius: 99px;
+}
 
-
+/* Print styling for Resume Modal */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #resume-print-area,
+  #resume-print-area * {
+    visibility: visible;
+  }
+  #resume-print-area {
+    position: fixed;
+    inset: 0;
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding: 32px !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  #resume-print-area .print-dark-text {
+    color: #111827 !important;
+  }
+  #resume-print-area .print-muted-text {
+    color: #4b5563 !important;
+  }
+  #resume-print-area .no-print {
+    display: none !important;
+  }
+}

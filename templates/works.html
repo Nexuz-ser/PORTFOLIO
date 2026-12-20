@@ -1,37 +1,356 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Works</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <ul class="nav-left">
-            <li><a href="/profile">Profile</a></li>
-            <li><a href="/contact">Contact</a></li>
-            <li><a href="/works">Works</a></li>
-        </ul>
-        <div class="logo"><a href="/">PULSAR</a></div>
-        <ul class="nav-right">
-            <li class="nav-item">"Have A Pleasent Day"</li>
-        </ul>
-    </nav>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Engineering Portfolio</title>
 
-    <section class="works">
-        <nav>
-            <ul class="P_Works">
-                <li><a href="/works/ToUpperCase">ToUpperCase</a></li>
-                <li><a href="/works/area/circle">Area of a Circle</a></li>
-                <li><a href="/works/area/triangle">Area of a Triangle</a></li>
-                <li><a href="/works/Link-List">Link List</a></li>
-                <li><a href="/works/infix_postfix">Infix to Postfix</a></li> 
-                <li><a href="/works/stacks">Stacks</a></li> 
-            </ul>
-        </nav>
+  <!-- Google Fonts: Syne (Display), Space Grotesk (Subheadings), Inter (Body), JetBrains Mono (Labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#030407',
+            abyss: '#080b12',
+            amberGlow: '#ff7b29',
+            crimsonCore: '#b81d24',
+            crimsonDeep: '#7a0f16',
+          },
+          fontFamily: {
+            display: ['Syne', 'Space Grotesk', 'sans-serif'],
+            heading: ['Space Grotesk', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body class="antialiased selection:bg-amberGlow/30 selection:text-white">
+
+  <!-- Animated HTML5 Canvas Starfield & Cosmic Dust -->
+  <canvas id="cosmos-canvas"></canvas>
+  <div class="grain-overlay"></div>
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="glass-card px-4 py-3 rounded-xl flex items-center gap-2.5 border-amberGlow/40 shadow-2xl">
+      <span class="w-2 h-2 rounded-full bg-amberGlow shadow-[0_0_10px_#ff7b29]"></span>
+      <span id="toast-msg" class="text-sm font-mono text-gray-100">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       1. MINIMAL STICKY NAVBAR
+       ====================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-40 nav-glass">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <!-- Left: Minimal Monogram EA. with Orbit Dot -->
+      <a href="/" class="relative flex items-center gap-2 group">
+        <div class="relative w-9 h-9 rounded-full bg-void border border-white/15 flex items-center justify-center">
+          <span class="font-display font-extrabold text-sm tracking-tight text-white">EA<span class="text-amberGlow">.</span></span>
+          <span class="orbit-dot absolute w-1.5 h-1.5 rounded-full bg-amberGlow shadow-[0_0_8px_#ff7b29]"></span>
+        </div>
+        <span class="hidden sm:inline font-mono text-xs uppercase tracking-[0.22em] text-gray-400 group-hover:text-gray-200 transition-colors">
+          Event Horizon
+        </span>
+      </a>
+
+      <!-- Right: 4 Clean Links + Resume Pill -->
+      <nav class="hidden md:flex items-center gap-7 text-sm text-gray-300">
+        <a href="#projects" class="hover:text-amberGlow transition-colors">Works</a>
+        <a href="#skills" class="hover:text-amberGlow transition-colors">Skills</a>
+        <a href="/about" class="hover:text-amberGlow transition-colors">About</a>
+        <button onclick="openResumeModal()" class="px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider border border-amberGlow/45 bg-amberGlow/10 text-amberGlow hover:bg-amberGlow hover:text-void transition-all">
+          Resume
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobile-menu-btn" aria-label="Toggle navigation" class="md:hidden p-2 rounded-lg border border-white/10 text-gray-200 hover:border-amberGlow/40">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-void/95 backdrop-blur-xl px-5 py-4 space-y-3">
+      <a href="#projects" class="block text-sm text-gray-200 hover:text-amberGlow py-1">Works</a>
+      <a href="#skills" class="block text-sm text-gray-200 hover:text-amberGlow py-1">Skills</a>
+      <a href="/about" class="block text-sm text-gray-200 hover:text-amberGlow py-1">About</a>
+      <button onclick="openResumeModal()" class="w-full mt-2 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider border border-amberGlow/50 bg-amberGlow/15 text-amberGlow">
+        Open Resume
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+
+    <!-- ====================================================================
+         3. FEATURED PROJECTS SECTION (#projects)
+         ==================================================================== -->
+    <section id="projects" class="py-24 px-5 sm:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.25em] text-amberGlow mb-2">01 · Selected Builds</p>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Featured Projects</h2>
+          </div>
+          <p class="text-sm text-gray-400 max-w-md">
+            Click any card to inspect the architecture, engineering trade-offs, and core tech stack.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+          <!-- Project Card 1: Automated Student Attendance System -->
+          <article onclick="openProjectModal(0)" class="glass-card rounded-2xl p-6 cursor-pointer flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-crimsonCore/20 border border-crimsonCore/40 text-amberGlow">
+                  Computer Vision · DSA
+                </span>
+                <svg class="w-4 h-4 text-gray-500 group-hover:text-amberGlow group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7V17" />
+                </svg>
+              </div>
+              <h3 class="font-heading font-bold text-xl text-white mb-2.5 group-hover:text-amberGlow transition-colors">
+                Automated Student Attendance System
+              </h3>
+              <p class="text-sm text-gray-400 leading-relaxed mb-6">
+                Real-time facial recognition attendance tracker backed by a custom Linked List data structure, Python Flask API, and OpenCV pipeline.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4 border-t border-white/10">
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Python</span>
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Flask</span>
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">OpenCV</span>
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Linked List</span>
+            </div>
+          </article>
+
+          <!-- Project Card 2: Generative ASCII & 3D Graphics Suite -->
+          <article onclick="openProjectModal(1)" class="glass-card rounded-2xl p-6 cursor-pointer flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-amberGlow/15 border border-amberGlow/35 text-amberGlow">
+                  Graphics · Creative Code
+                </span>
+                <svg class="w-4 h-4 text-gray-500 group-hover:text-amberGlow group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7V17" />
+                </svg>
+              </div>
+              <h3 class="font-heading font-bold text-xl text-white mb-2.5 group-hover:text-amberGlow transition-colors">
+                Generative ASCII &amp; 3D Graphics Suite
+              </h3>
+              <p class="text-sm text-gray-400 leading-relaxed mb-6">
+                True-color Matrix-style ASCII art renderer and interactive rotating 3D wireframe cube built from scratch using matrix transformations.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4 border-t border-white/10">
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Python</span>
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Tkinter</span>
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Pillow</span>
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Turtle</span>
+            </div>
+          </article>
+
+          <!-- Project Card 3: Interactive Web UI & Games -->
+          <article onclick="openProjectModal(2)" class="glass-card rounded-2xl p-6 cursor-pointer flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-white/10 border border-white/20 text-gray-200">
+                  Frontend · Vercel
+                </span>
+                <svg class="w-4 h-4 text-gray-500 group-hover:text-amberGlow group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7V17" />
+                </svg>
+              </div>
+              <h3 class="font-heading font-bold text-xl text-white mb-2.5 group-hover:text-amberGlow transition-colors">
+                Interactive Web UI &amp; Games
+              </h3>
+              <p class="text-sm text-gray-400 leading-relaxed mb-6">
+                Responsive browser experiments including card-matching memory games and radial rotating wheel menus deployed live on Vercel.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4 border-t border-white/10">
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">HTML5</span>
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">CSS3</span>
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">JavaScript</span>
+              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Vercel</span>
+            </div>
+          </article>
+
+        </div>
+      </div>
     </section>
+
+    <!-- ====================================================================
+         4. SKILLS & TOOLING SECTION (#skills)
+         ==================================================================== -->
+    <section id="skills" class="py-24 px-5 sm:px-8 border-t border-white/5">
+      <div class="max-w-6xl mx-auto">
+        <div class="mb-12">
+          <p class="font-mono text-xs uppercase tracking-[0.25em] text-amberGlow mb-2">02 · Capabilities</p>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Skills &amp; Tooling</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Category 1 -->
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-amberGlow mb-4">Languages</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">Python</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">JavaScript</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">HTML5</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">CSS3</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">C / C++ Basics</span>
+            </div>
+          </div>
+
+          <!-- Category 2 -->
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-amberGlow mb-4">Web &amp; Backend</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">Flask</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">REST APIs</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">Tailwind CSS</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">Responsive UI</span>
+            </div>
+          </div>
+
+          <!-- Category 3 -->
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-amberGlow mb-4">CV &amp; Data Structures</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">OpenCV</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">Facial Recognition</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">Linked Lists</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">Pillow &amp; Tkinter</span>
+            </div>
+          </div>
+
+          <!-- Category 4 -->
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-amberGlow mb-4">Tools &amp; Environments</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">VS Code</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">Git &amp; GitHub</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">VirtualBox</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">Vercel</span>
+              <span class="text-xs px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-gray-200">Arduino / ESP32</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-8 px-5 sm:px-8 border-t border-white/5 text-center">
+      <p class="font-mono text-xs text-gray-500">
+        © 2026 Edrian B. Aloro · Engineered in Manila · Event Horizon Edition
+      </p>
+    </footer>
+  </main>
+
+  <!-- ======================================================================
+       6. PROJECT DETAIL MODAL
+       ====================================================================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target === this) closeProjectModal()">
+    <div class="glass-card no-scrollbar max-w-2xl w-full max-h-[88vh] overflow-y-auto rounded-2xl p-6 sm:p-8 border-amberGlow/30 relative">
+      <button onclick="closeProjectModal()" aria-label="Close modal" class="absolute top-5 right-5 p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <span id="pm-kicker" class="font-mono text-xs uppercase tracking-widest text-amberGlow"></span>
+      <h3 id="pm-title" class="font-display font-bold text-2xl sm:text-3xl text-white mt-2 pr-8"></h3>
+      <p id="pm-summary" class="text-sm sm:text-base text-gray-300 leading-relaxed mt-4"></p>
+
+      <div class="mt-6">
+        <h4 class="font-mono text-xs uppercase tracking-wider text-gray-400 mb-3">Architecture &amp; Key Highlights</h4>
+        <ul id="pm-bullets" class="space-y-2.5 text-sm text-gray-300"></ul>
+      </div>
+
+      <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap gap-2" id="pm-stack"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       7. INTERACTIVE RESUME MODAL
+       ====================================================================== -->
+  <div id="resume-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target === this) closeResumeModal()">
+    <div id="resume-print-area" class="glass-card no-scrollbar max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:p-10 border-amberGlow/30 relative bg-[#07090f]/95">
+      <div class="flex items-start justify-between gap-4 pb-6 border-b border-white/10">
+        <div>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white print-dark-text">ALORO, EDRIAN B.</h2>
+          <p class="font-mono text-xs text-amberGlow mt-1 print-muted-text">BSCPE 2-1 · Polytechnic University of the Philippines – CEA · Manila</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button onclick="window.print()" class="btn-accretion px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print / PDF
+          </button>
+          <button onclick="closeResumeModal()" aria-label="Close resume" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-6 mt-6 text-sm">
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-widest text-amberGlow mb-2">Education</h3>
+          <div class="flex flex-col sm:flex-row sm:justify-between">
+            <p class="font-semibold text-white print-dark-text">B.S. in Computer Engineering (BSCPE 2-1)</p>
+            <p class="font-mono text-xs text-gray-400 print-muted-text">2025 – Present</p>
+          </div>
+          <p class="text-gray-400 print-muted-text">Polytechnic University of the Philippines – College of Engineering and Architecture (PUP CEA)</p>
+        </div>
+
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-widest text-amberGlow mb-2">Selected Technical Projects</h3>
+          <ul class="space-y-3 text-gray-300 print-dark-text">
+            <li>
+              <strong class="text-white print-dark-text">Automated Student Attendance System</strong> — Built with Python, Flask, OpenCV facial recognition, and a custom Linked List data structure for real-time logging.
+            </li>
+            <li>
+              <strong class="text-white print-dark-text">Generative ASCII &amp; 3D Graphics Suite</strong> — Developed true-color Matrix-style ASCII art conversion and a rotating 3D cube using Tkinter, Pillow, and Turtle.
+            </li>
+            <li>
+              <strong class="text-white print-dark-text">Interactive Web UI &amp; Games</strong> — Created responsive memory games and rotating wheel menus using HTML/CSS/JS, deployed on Vercel.
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-widest text-amberGlow mb-2">Technical Stack</h3>
+          <p class="text-gray-300 print-dark-text leading-relaxed">
+            <strong>Languages:</strong> Python, JavaScript, HTML5, CSS3, C/C++ basics<br />
+            <strong>Frameworks &amp; Libraries:</strong> Flask, OpenCV, Tailwind CSS, Pillow, Tkinter, Turtle<br />
+            <strong>Tools &amp; Hardware:</strong> VS Code, Git &amp; GitHub, VirtualBox, Vercel, Arduino / ESP32 basics
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
 </body>
 </html>
-
-
