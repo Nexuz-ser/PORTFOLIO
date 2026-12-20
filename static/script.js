@@ -53,48 +53,55 @@ window.addEventListener("load", () => {
 /* --- 2. Mobile Menu Toggle --- */
 const mobileBtn = document.getElementById("mobile-menu-btn");
 const mobileMenu = document.getElementById("mobile-menu");
-mobileBtn.addEventListener("click", () => {
-  mobileMenu.classList.toggle("hidden");
-});
-mobileMenu.querySelectorAll("a, button").forEach((el) => {
-  el.addEventListener("click", () => mobileMenu.classList.add("hidden"));
-});
+if (mobileBtn && mobileMenu) {
+  mobileBtn.addEventListener("click", () => {
+    mobileMenu.classList.toggle("hidden");
+  });
+  mobileMenu.querySelectorAll("a, button").forEach((el) => {
+    el.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+  });
+}
 
 /* --- 3. Black Hole Avatar Click Pulse & Image Upload Preview --- */
 const bhStage = document.getElementById("bh-stage");
 const bhPulse = document.getElementById("bh-pulse");
-bhStage.addEventListener("click", () => {
-  bhPulse.classList.remove("active");
-  void bhPulse.offsetWidth; // trigger reflow
-  bhPulse.classList.add("active");
-});
+if (bhStage && bhPulse) {
+  bhStage.addEventListener("click", () => {
+    bhPulse.classList.remove("active");
+    void bhPulse.offsetWidth; // trigger reflow
+    bhPulse.classList.add("active");
+  });
+}
 
 const avatarUpload = document.getElementById("avatar-upload");
 const avatarImg = document.getElementById("avatar-img");
 const avatarPlaceholder = document.getElementById("avatar-placeholder");
 const avatarReset = document.getElementById("avatar-reset");
 
-avatarUpload.addEventListener("change", (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    avatarImg.src = ev.target.result;
-    avatarImg.classList.remove("hidden");
-    avatarPlaceholder.classList.add("hidden");
-    avatarReset.classList.remove("hidden");
-    showToast("Portrait preview updated");
-  };
-  reader.readAsDataURL(file);
-});
+if (avatarUpload && avatarImg && avatarPlaceholder && avatarReset) {
+  avatarUpload.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      avatarImg.src = ev.target.result;
+      avatarImg.classList.remove("hidden");
+      avatarPlaceholder.classList.add("hidden");
+      avatarReset.classList.remove("hidden");
+      showToast("Portrait preview updated");
+    };
+    reader.readAsDataURL(file);
+  });
 
-avatarReset.addEventListener("click", () => {
-  avatarImg.src = "";
-  avatarImg.classList.add("hidden");
-  avatarPlaceholder.classList.remove("hidden");
-  avatarReset.classList.add("hidden");
-  avatarUpload.value = "";
-});
+  avatarReset.addEventListener("click", () => {
+    avatarImg.src = "";
+    avatarImg.classList.add("hidden");
+    avatarPlaceholder.classList.remove("hidden");
+    avatarReset.classList.add("hidden");
+    avatarUpload.value = "";
+  });
+}
+
 
 /* --- 4. Project Case-Study Data & Modal --- */
 const projects = [
