@@ -100,6 +100,10 @@
 
   <main id="top" class="relative z-10">
 
+    {% if result %}
+      <p id="uppercase-output-value" class="hidden">{{ result }}</p>
+    {% endif %}
+
     <!-- ====================================================================
          3. FEATURED PROJECTS SECTION (#projects)
          ==================================================================== -->
@@ -122,24 +126,22 @@
             <div>
               <div class="flex items-center justify-between mb-5">
                 <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-crimsonCore/20 border border-crimsonCore/40 text-amberGlow">
-                  Computer Vision · DSA
+                  To Uppercase
                 </span>
                 <svg class="w-4 h-4 text-gray-500 group-hover:text-amberGlow group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7V17" />
                 </svg>
               </div>
               <h3 class="font-heading font-bold text-xl text-white mb-2.5 group-hover:text-amberGlow transition-colors">
-                Automated Student Attendance System
+                Character converter to Uppercase
               </h3>
               <p class="text-sm text-gray-400 leading-relaxed mb-6">
-                Real-time facial recognition attendance tracker backed by a custom Linked List data structure, Python Flask API, and OpenCV pipeline.
+                A to-uppercase project is a simple programming utility that takes text input and converts all lowercase letters to uppercase while keeping numbers, symbols, and spaces unchanged.
               </p>
             </div>
             <div class="flex flex-wrap gap-2 pt-4 border-t border-white/10">
               <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Python</span>
               <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Flask</span>
-              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">OpenCV</span>
-              <span class="font-mono text-[11px] text-gray-300 bg-white/[0.04] px-2 py-1 rounded">Linked List</span>
             </div>
           </article>
 

@@ -22,7 +22,7 @@ def upperCase():
     if request.method == 'POST':
         input_string = request.form.get('inputString', '')
         result = input_string.upper()
-    return render_template('touppercase.html', result=result)
+    return render_template('works.html', result=result)
 
 @app.route('/works/area/circle', methods=['GET', 'POST'])
 def acircle():
@@ -31,16 +31,6 @@ def acircle():
         radius = request.form.get('radius', '')
         result = int(radius)*3.14*int(radius)
     return render_template('circle.html', result=result)
-
-# @app.route('/areaOfcirle', methods=['GET', 'POST'])
-# def areaOfcirle():
-#     result = None
-#     name=request.get('name','')
-#     print(name)
-#     if request.method == 'POST':
-#         input_string = request.form.get('inputradius', '')
-#         result = int(input_string) * int(input_string) * 3.14
-#     return render_template('areaCircle.html', result=result)
 
 @app.route('/about')
 def about():

@@ -145,15 +145,124 @@ const projects = [
 
 function openProjectModal(index) {
   const p = projects[index];
+  if (!p) return;
+
   document.getElementById("pm-kicker").textContent = p.kicker;
   document.getElementById("pm-title").textContent = p.title;
   document.getElementById("pm-summary").textContent = p.summary;
-  document.getElementById("pm-bullets").innerHTML = p.bullets
-    .map(
-      (b) =>
-        `<li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amberGlow shrink-0"></span><span>${b}</span></li>`,
-    )
-    .join("");
+
+  const bulletsEl = document.getElementById("pm-bullets");
+  const bulletsWrap = bulletsEl ? bulletsEl.parentElement : null;
+  let toolSlot = document.getElementById("pm-dynamic-tool");
+
+  if (!toolSlot && bulletsWrap) {
+    toolSlot = document.createElement("div");
+    toolSlot.id = "pm-dynamic-tool";
+    toolSlot.className = "mt-6";
+    bulletsWrap.before(toolSlot);
+  }
+  if (toolSlot) toolSlot.innerHTML = "";
+
+  if (index === 0) {
+    if (bulletsWrap) bulletsWrap.classList.add("hidden");
+
+    const box = document.createElement("div");
+    box.className = "p-5 rounded-xl bg-white/[0.03] border border-amberGlow/30 space-y-4";
+
+    const form = document.createElement("form");
+    form.action = "/works/ToUpperCase";
+    form.method = "POST";
+    form.className = "space-y-3";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.name = "inputString";
+    input.placeholder = "Enter text to convert...";
+    input.required = true;
+    input.className =
+      "w-full px-4 py-2.5 rounded-full bg-void border border-white/15 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-amberGlow";
+
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "submit";
+    submitBtn.textContent = "Submit";
+    submitBtn.className =
+      "px-5 py-2 rounded-full bg-amberGlow text-void font-mono text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity disabled:opacity-50";
+
+    const outputRow = document.createElement("div");
+    outputRow.className = "pt-4 border-t border-white/10 flex items-center justify-between gap-3";
+
+    const outputTextWrap = document.createElement("div");
+    const outputLabel = document.createElement("p");
+    outputLabel.textContent = "output";
+    outputLabel.className = "font-mono text-xs uppercase tracking-wider text-gray-400";
+
+    const outputValue = document.createElement("p");
+    outputValue.id = "uppercase-output-value";
+    outputValue.className = "font-heading text-base font-semibold text-amberGlow min-h-[1.5rem] break-words";
+    outputTextWrap.append(outputLabel, outputValue);
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.textContent = "Copy";
+    copyBtn.className =
+      "px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 font-mono text-xs text-gray-200 shrink-0";
+
+    copyBtn.addEventListener("click", async () => {
+      const val = outputValue.textContent.trim();
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        if (typeof showToast === "function") showToast("Copied output");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (typeof showToast === "function") showToast("Copied output");
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ inputString: input.value }),
+        });
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const parsedOutput =
+          doc.querySelector("#uppercase-output-value")?.textContent.trim() ||
+          doc.querySelector(".border_ui > div:last-child p:last-child")?.textContent.trim() ||
+          "";
+        outputValue.textContent = parsedOutput;
+      } catch {
+        outputValue.textContent = "Error";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    outputRow.append(outputTextWrap, copyBtn);
+    form.append(input, submitBtn);
+    box.append(form, outputRow);
+    toolSlot?.appendChild(box);
+  } else {
+    if (bulletsWrap) bulletsWrap.classList.remove("hidden");
+    if (bulletsEl) {
+      bulletsEl.innerHTML = p.bullets
+        .map(
+          (b) =>
+            `<li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amberGlow shrink-0"></span><span>${b}</span></li>`,
+        )
+        .join("");
+    }
+  }
+
   document.getElementById("pm-stack").innerHTML = p.stack
     .map(
       (s) =>
@@ -166,6 +275,9 @@ function openProjectModal(index) {
   modal.classList.add("flex");
   document.body.style.overflow = "hidden";
 }
+
+
+
 
 function closeProjectModal() {
   const modal = document.getElementById("project-modal");
