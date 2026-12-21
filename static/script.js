@@ -106,17 +106,13 @@ if (avatarUpload && avatarImg && avatarPlaceholder && avatarReset) {
 /* --- 4. Project Case-Study Data & Modal --- */
 const projects = [
   {
-    kicker: "Computer Vision · Data Structures",
-    title: "Automated Student Attendance System",
+    kicker: "Short & developer-focused",
+    title: "To Uppercase Converter",
     summary:
-      "Designed an automated classroom attendance system combining live webcam facial recognition with a custom-built Linked List structure served through a Python Flask web backend.",
-    bullets: [
-      "Implemented a Linked List data structure from scratch to store, traverse, and update student attendance nodes cleanly.",
-      "Integrated OpenCV for real-time face detection and matching against enrolled student profiles.",
-      "Built a lightweight Flask dashboard for instructors to monitor live check-ins and export attendance logs.",
-    ],
-    stack: ["Python", "Flask", "OpenCV", "Linked List", "HTML/CSS"],
+      "Design a converter for a character to uppercase using Python for the conversion logic and HTML, CSS, and JavaScript for the interactive UI.",
+    stack: ["Python", "Flask", "HTML/CSS"],
   },
+  
   {
     kicker: "Creative Coding · Graphics Math",
     title: "Generative ASCII & 3D Graphics Suite",
